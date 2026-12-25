@@ -640,7 +640,7 @@ function step(){t++;const f=front(),pf=165+32*Math.sin((t-1)*.021);relax(f,f-pf)
       if(out||side){B.splice(i,1);falls.push({b,sx:X(b.x,b.y),sy:Y(b.y),vy:-1,lost:!out,s:1})}}}
   for(let i=falls.length;i--;){const o=falls[i];o.vy+=.5;o.sy+=o.vy;if(o.lost)o.s-=.05;
     if(o.lost?o.s<=.1:o.sy>H-26){falls.splice(i,1);if(o.lost)continue;
-      if(o.b.k){const k=o.b.k;if(k=='c'){S.caps++;pop(o.sx,'カプセル獲得',0,H-68)}else if(k=='g'){S.gift++;pop(o.sx,'プレゼント獲得',1,H-68)}else if(k=='l'){S.clo++;pop(o.sx,'クローバー +1',1,H-68)}else if(k=='n'){S.car++;S.fd.car=(S.fd.car|0)+1;pop(o.sx,`にんじん ${Math.min(5,S.car)}/5`,1,H-68)}else{S.key++;pop(o.sx,`金の鍵 ${S.key}/3`,1,H-68);if(S.key>=3){S.key-=3;S.chest++;say('金の宝箱を獲得',160);snd('win')}}snd('cap');ui()}else{S.coins+=o.b.v;pop(o.sx,'+'+o.b.v,o.b.v>1);snd('get',o.b.v);ui()}}}
+      if(o.b.k){const k=o.b.k;if(k=='c'){S.caps++;pop(o.sx,'カプセル獲得',0,H-68)}else if(k=='g'){S.gift++;pop(o.sx,'プレゼント獲得',1,H-68)}else if(k=='l'){S.clo++;pop(o.sx,'クローバー +1',1,H-68)}else if(k=='n'){S.car++;if(S.car%2==0)S.fd.car=(S.fd.car|0)+1;pop(o.sx,`にんじん ${Math.min(5,S.car)}/5`,1,H-68)}else{S.key++;pop(o.sx,`金の鍵 ${S.key}/3`,1,H-68);if(S.key>=3){S.key-=3;S.chest++;say('金の宝箱を獲得',160);snd('win')}}snd('cap');ui()}else{S.coins+=o.b.v;pop(o.sx,'+'+o.b.v,o.b.v>1);snd('get',o.b.v);ui()}}}
   // 盤面を落ちるコイン
   for(let i=drops.length;i--;){const d=drops[i];d.vy+=.17;d.x+=d.vx;d.y+=d.vy;d.a+=d.vx*.05;
     d.n=(d.n|0)+1;d.st=Math.abs(d.y-(d.py??-99))<.35?(d.st|0)+1:0;d.py=d.y;if(d.st>12){d.st=0;d.vx=(200-d.x>0?1:-1)*2.200;d.vy=-1.800}
@@ -659,7 +659,7 @@ function step(){t++;const f=front(),pf=165+32*Math.sin((t-1)*.021);relax(f,f-pf)
   if(spin){spin.n++;if(spin.end.includes(spin.n))snd('stop');if(spin.reach&&spin.n==90)say('リーチ',80);
     if(spin.n==spin.end[2]+4){if(spin.s>=0){if(spin.tier)jk={tier:spin.tier,n:0};else{const y=SYM[spin.s];say(y.t,230);y.f();snd('win')}}}
     if(spin.n>spin.end[2]+(spin.tier?spin.tier*75+150:spin.s>=0?120:40)){last=spin.r;spin=null}}
-  if(!march&&S.car>=5){S.car-=5;march=1;say('うさぎダッシュ',150);snd('win')}
+  if(!march&&S.car>=5){S.car-=5;march=1;msgT=0;snd('win')}
   if(march){if(march%9==1)snd('run');if(++march>182){march=0;shower(8)}}
   if(S.guard>0&&--S.guard==0)say('ガード終了',90);
   if(msgT>0)msgT--;if(jack)jack--;
@@ -728,6 +728,16 @@ function body(b,dz){const k=K(b.y),sx=X(b.x,b.y),sy=Y(b.y)-dz;
   item(b,sx,sy-b.z,k)}
 function item(b,sx,sy,k,zs=1){if(b.k&&b.k!='c')return thing(b,sx,sy,k,zs);if(b.k){const r=b.r*k*zs;c.fillStyle='#5a3f6666';el(c,sx,sy+4,r,r*.6);const w=r*2.45;c.save();c.translate(sx,sy);c.rotate(b.a*.25);c.drawImage(CAP[b.p%4],-w/2,-w*.92,w,w*252/192);c.restore()}else disc(b,sx,sy,k,zs)}
 const txt=(s,x,y,z,f,al='center')=>{c.font=`${z}px "Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif`;c.textAlign=al;c.fillStyle=f;c.fillText(s,x,y)};
+/* ---------- うさダッシュのカットイン（約1.2秒） ---------- */
+const DASHN=72;
+function dashDraw(){const n=march,i=calm?1:Math.min(1,n/10),o=calm?0:Math.max(0,(n-DASHN+12)/12),x=(1-(1-(1-i)**3))*420-o*o*430,cy=H*.27;
+  c.save();c.globalAlpha=Math.min(1,(DASHN-n)/8);c.translate(200+x,cy);c.rotate(-.07);
+  c.fillStyle='#fffaf5';c.fillRect(-240,-54,480,108);c.fillStyle='#f58fb0';c.fillRect(-240,-47,480,94);
+  c.fillStyle='#ffffff90';for(let k=0;k<9;k++){const sx=200-((n*26+k*113)%440),sy=-40+(k*31)%80;rr(c,sx,sy,34+k%3*18,3,1.5)}
+  c.font='46px "Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  c.lineWidth=14;c.strokeStyle='#6a4a5e';c.strokeText('うさダッシュ',0,4);c.lineWidth=7;c.strokeStyle='#fff';c.strokeText('うさダッシュ',0,4);c.fillStyle='#f0668f';c.fillText('うさダッシュ',0,4);
+  c.save();c.translate(-160,-50);putH(c,0,20);c.restore();c.save();c.translate(160,46);putH(c,1,20);c.restore();
+  c.restore()}
 function draw(){c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.setTransform(scl,0,0,scl,0,0);
   // リール
   for(let i=0;i<3;i++){const x=99+i*70;c.save();c.fillStyle=spin&&spin.reach&&spin.n>85&&i==2?'#fff0a8':'#fffaf5';rr(c,x,15,62,50,10);c.clip();
@@ -766,6 +776,7 @@ function draw(){c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.setTransform(s
   if(visit){const v=visit;v.x-=1.5;HEYA.t++;c.save();c.translate(v.x,H-30);c.scale(1.05,1.05);c.translate(0,-380);pet(c,{id:v.id,x:0,y:380,ph:1,dir:-1,happy:0,jump:0,lb:0,at:0,st:'walk',act:null});c.drawImage(CLOVI,-50,340,22,22);c.restore();if(v.x<-60)visit=null}
   for(const p of pops){c.globalAlpha=cl(p.l/18,0,1);const y=(p.y||H-42)-(50-p.l)*.5;c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#6a4a5e';c.font='20px "Mochiy Pop One",sans-serif';c.textAlign='center';const px=cl(p.x,60,340);c.strokeText(p.s,px,y);txt(p.s,px,y,20,p.big?'#fff0b0':'#fff');c.globalAlpha=1}
   if(jack&&!calm){for(let i=0;i<16;i++){const y=((t*2.2+i*97)%(H+60))-30;c.save();c.translate((i*61+Math.sin(t*.04+i)*22)%400,y);c.rotate(Math.sin(t*.05+i)*.4);putH(c,i%5,14);c.restore()}}
+  if(march&&march<DASHN)dashDraw();
   if(jk)jkDraw();
 }
 /* ---------- 音 ---------- */
@@ -778,7 +789,7 @@ function snd(k,v){if(!ac||!S.snd||t-(lastS[k]||-9)<4)return;lastS[k]=t;
 /* ---------- 画面部品 ---------- */
 function ui(){$('cNum').textContent=S.coins;$('cloN').textContent=S.clo;$('clo').ariaLabel=`クローバー ${S.clo}枚。コインと交換`;const n=S.caps+S.gift+S.chest,ic=S.chest?2:S.gift?1:0;$('cap').hidden=!n;$('capTxt').textContent=n;$('cap').ariaLabel=`開ける ${n}個`;if($('capIcon').dataset.k!=ic){$('capIcon').dataset.k=ic;$('capIcon').src=[CAP[0],GIFT[0],CHEST][ic].toDataURL()}$('bSnd').innerHTML=`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 13.500a2 2 0 0 1 2-2h4.500l6.300-5.300a1.600 1.600 0 0 1 2.700 1.200v19.200a1.600 1.600 0 0 1-2.700 1.200l-6.300-5.300H7a2 2 0 0 1-2-2z" fill="${S.snd?'#5fbf9f':'#b3a4bd'}"/><path d="M8 14.500h3.500l4-3.300" fill="none" stroke="#ffffff90" stroke-width="1.800" stroke-linecap="round"/>${S.snd?'<path d="M24 12.500a6.500 6.500 0 0 1 0 9M27.300 8.500a12 12 0 0 1 0 17" fill="none" stroke="#5fbf9f" stroke-width="3" stroke-linecap="round"/>':'<path d="M24.500 13l6 8M30.500 13l-6 8" stroke="#e8799a" stroke-width="3.200" stroke-linecap="round"/>'}</svg>`;$('bSnd').ariaLabel=$('bSnd').title=S.snd?'音あり':'音なし';$('bSnd').setAttribute('aria-pressed',!!S.snd)}
 $('exK').src=$('xI').src=CLOVU;$('xJ').src=$('exI').src=$('cIcon').src=COIN[1][0].toDataURL();
-const HOW=[[COIN[1][0],'画面をタップした位置にコインを落とす。長押しで連続投入。'],[COIN[3][2],'手前に落ちたコインを獲得。ピンは3枚分、大判は10枚分。左右の溝に落ちた分は戻らない。'],[symC[1],'王さまうさぎの宝箱にコインが入るとスロット開始。同じうさぎが3つそろうと当たり。王さまがそろうと、大当たり、大大当たり、大大大当たりのどれかに。'],[CAP[0],'カプセルの中身はぬいぐるみ。うさぎは30種類、ねこ、いぬ、ハムスターは各15種類。ほかの動物も現れる。コイン約95枚の投入ごとに1個出現。'],[CARROT,'にんじんを5本集めると、うさぎたちが右から左へ駆け抜け、台のコインを手前へ押し出す。'],[GIFT[0],'プレゼント箱の中身はインテリア。家具、飼育グッズ、壁紙、床、窓の全63種類を「おへや」に使える。お気に入りの3匹が、家具やグッズに合わせて食べたり昼寝したりする。'],[KEY,'金の鍵を3本集めると、金の宝箱を獲得。レアの子が必ず1匹出る。'],[{toDataURL:()=>CLOVU},'クローバーは、1枚でコイン5枚と交換できる。台に落ちているほか、カプセルでもういる子が出ると2枚もらえる。お気に入りの子も、たまに持ってくる。'],[symC[0],'お気に入りの子は、いっしょにいる時間やお世話でなつき度が上がる。すきな遊びでも上がり、下がることはない。なつくほど、クローバーを持ってきやすい。'],[{toDataURL:()=>FURL.app},'ごはんは、カプセル、プレゼント箱、宝箱に入っている。台で取ったにんじんも、ごはんになる。「おへや」であげると1個減り、なつき度が上がる。大好物なら大きく上がる。']];
+const HOW=[[COIN[1][0],'画面をタップした位置にコインを落とす。長押しで連続投入。'],[COIN[3][2],'手前に落ちたコインを獲得。ピンは3枚分、大判は10枚分。左右の溝に落ちた分は戻らない。'],[symC[1],'王さまうさぎの宝箱にコインが入るとスロット開始。同じうさぎが3つそろうと当たり。王さまがそろうと、大当たり、大大当たり、大大大当たりのどれかに。'],[CAP[0],'カプセルの中身はぬいぐるみ。うさぎは30種類、ねこ、いぬ、ハムスターは各15種類。ほかの動物も現れる。コイン約95枚の投入ごとに1個出現。'],[CARROT,'にんじんを5本集めると、うさぎたちが右から左へ駆け抜け、台のコインを手前へ押し出す。'],[GIFT[0],'プレゼント箱の中身はインテリア。家具、飼育グッズ、壁紙、床、窓の全63種類を「おへや」に使える。お気に入りの3匹が、家具やグッズに合わせて食べたり昼寝したりする。'],[KEY,'金の鍵を3本集めると、金の宝箱を獲得。レアの子が必ず1匹出る。'],[{toDataURL:()=>CLOVU},'クローバーは、1枚でコイン5枚と交換できる。台に落ちているほか、カプセルでもういる子が出ると2枚もらえる。お気に入りの子も、たまに持ってくる。'],[symC[0],'お気に入りの子は、いっしょにいる時間やお世話でなつき度が上がる。すきな遊びでも上がり、下がることはない。なつくほど、クローバーを持ってきやすい。'],[{toDataURL:()=>FURL.app},'ごはんは、カプセル、プレゼント箱、宝箱に入っている。台で取ったにんじんは、2〜3本で1個のごはんになる。「おへや」であげると1個減り、なつき度が上がる。大好物なら大きく上がる。']];
 $('how').innerHTML=HOW.map(([k,s])=>`<dt><img alt="" src="${k.toDataURL()}"></dt><dd>${s}</dd>`).join('');
 const backs=(n,src='')=>[3,2,1].filter(i=>i<n).map(i=>`<img class="bk b${i}" alt=""${src?` src="${src}"`:''}>`).join('');
 // 絵を1枚ずつ順に描く（後ろの重なりにも同じ絵を入れる）
@@ -1098,14 +1109,14 @@ function capShow(){ph=0;kind=S.chest?'t':S.gift?'g':'c';$('open').className='';$
 function lot(){ // カプセルの抽選
   const one=()=>{const k=R()<.2?'x':'uunih'[R()*5|0],l=FIG.filter(f=>f.k==k);let w=R()*l.reduce((a,f)=>a+f.w,0),i=0;while((w-=l[i].w)>0&&i<l.length-1)i++;return l[i]};
   let F=one();for(let i=0;i<2&&S.own[F.id];i++)F=one();return F}
-// カプセル2個、プレゼント3個、宝箱5個のごはん。半分はお気に入りの子の好物から選ぶ
+// カプセル1個、プレゼント1個、宝箱3個のごはん。半分はお気に入りの子の好物から選ぶ
 function meal(n){const o={},K=Object.keys(FOOD),l=S.fav.flatMap(id=>like(id).lf);for(;n--;){const p=l.length&&R()<.5?l:K,k=p[R()*p.length|0];o[k]=(o[k]|0)+1;S.fd[k]=(S.fd[k]|0)+1}return o}
 const mealTag=o=>{$('oF').innerHTML=`<b>ごはん</b>${Object.keys(FOOD).filter(k=>o[k]).map(k=>`<span><img alt="${FOOD[k][0]}" src="${FURL[k]}">+${o[k]}</span>`).join('')}`};
 function takeOne(){const kind=S.chest?'t':S.gift?'g':'c';const any=l=>l[R()*l.length|0];let res;
   if(kind=='g'){S.gift--;const l=FURN.filter(f=>!S.f[f.id]);if(l.length){const f=any(l);S.f[f.id]=1;if(single(f))S.rm[f.k]=f.id;else if(f.base!=null)S.sk['f'+f.base]=f.id;S.nw[f.id]=1;res={t:f.n,d:f.d,i:furnURL(f),b:'NEW'}}else{S.clo+=4;res={t:'クローバー4枚',d:'インテリアは全部そろっている。',i:CLOVU,cv:4}}}
   else{let F;if(kind=='t'){S.chest--;const l=FIG.filter(f=>f.rare),m=l.filter(f=>!S.own[f.id]);F=any(m.length?m:l)}else{S.caps--;F=lot()}
     const nw=!S.own[F.id];S.own[F.id]=1;if(nw)S.nw[F.id]=1;else S.clo+=2;if(nw&&favs().length<3)S.fav.push(F.id);res={t:nmRaw(F),d:nw?F.d:'もういる子だったので、クローバー2枚に変わった。',F,b:nw?'NEW':'',dup:!nw,cv:nw?0:2,rare:F.rare}}
-  res.fd=meal(kind=='t'?5:kind=='g'?3:2);return{...res,kind}}
+  res.fd=meal(kind=='t'?3:1);return{...res,kind}}
 const oneBtns=()=>{const n=left();$('oB').className='go';$('oB').hidden=ph==2&&!n;$('oB').textContent=ph==2?'次を開ける':n>1?'1個開ける':'開ける';$('oA').hidden=n<2;$('oA').textContent=`全部開ける ${n}個`};
 const openStart=()=>{ph=1;$('oX').disabled=true;$('oB').disabled=$('oA').disabled=true;$('open').className='shake';snd('chk')},openEnd=()=>{ph=2;$('oX').disabled=false;$('oB').disabled=$('oA').disabled=false;t+=9};
 $('oB').onclick=()=>{if(ph==1)return;if(ph==2){if(left())capShow();else $('dCap').close();return}
